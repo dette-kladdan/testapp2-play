@@ -239,17 +239,26 @@ function heldDraw(k, hx, hy, ang, w) {
   else if (k === 'rod') { ln(-4, 26, 2, '#8a5a2b'); const t = P_(26); circ(t[0], t[1], 1.6, '#ffe9a8'); }
   else if (k === 'stone') { const h = P_(4); gell(h[0], h[1], 3.6, 3.6, '#e4e8f0', '#7c8391'); }
 }
-SPR.playerVec = (x, y, s) => {                         // the hero: a chill capybara standing on two legs, with an orange on its head
+SPR.playerVec = (x, y, s) => {                         // the hero: a chunky bean-shaped capybara on two legs, in a green tunic
   const a = s.al | 0, w = s.wl | 0, fx = s.fx || 1;
-  const B0 = '#d3a06a', B1 = '#9c6d3e', BEL = '#efd5a8', NOSE = '#3b2616', EAR = '#7d5230', FT = '#5e3d22', SNT = '#c48f5a', EYE = '#201818';
-  const ORG = '#ff9a2e', LEAF = '#5cbf4a', BLUSH = 'rgba(255,120,110,0.45)';
-  const orange = (ox, oy) => { gell(ox, oy, 4.4, 4, '#ffc06a', ORG); ell(ox + 1.5, oy - 4.2, 2.6, 1.2, LEAF, -0.5); circ(ox - 1.4, oy - 1.4, 0.9, 'rgba(255,255,255,0.7)'); };
-  const sleepy = (ex, ey) => { circ(ex, ey, 1.7, EYE); circ(ex + 0.5, ey - 0.2, 0.55, '#fff'); ell(ex, ey - 1.3, 2.3, 1.1, B0); };
-  if (s.roll != null) {                                  // tumble: curled into a furry ball, orange still on
+  const B0 = '#e0ad7e', B1 = '#a8724a', NOSE = '#3b2616', EAR = '#8a5a36', FT = '#6a4428', SNT = '#c08a5e', EYE = '#201818';
+  const TC0 = a > 0 ? AC[a] : '#5aa452', TC1 = a > 0 ? 'rgba(0,0,0,0.25)' : '#2f6a34', BELT = '#7a4f2a', BUCK = '#e8c050', BLUSH = 'rgba(255,120,110,0.4)';
+  const eye = (ex, ey) => { circ(ex, ey, 1.7, EYE); circ(ex + 0.5, ey - 0.5, 0.6, '#fff'); };
+  // body egg with the tunic clipped inside it, outline redrawn on top. q = turn toward a side, lookF = we see the front
+  const body = (bx, bcy, rx, ry, q, lookF, sideV) => {
+    gell(bx, bcy, rx, ry, B0, B1);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(sx(bx), sy(bcy), rx * Z, ry * Z, 0, 0, 6.2832); ctx.clip();
+    if (a > 0) rrect(bx - rx - 1, bcy - 4, 2 * rx + 2, ry + 6, 3, TC0, TC1); else rrect(bx - rx - 1, bcy - 4, 2 * rx + 2, ry + 6, 3, TC0, TC1);
+    if (lookF) poly([[bx + q * 2.5 - 3.4, bcy - 4.2], [bx + q * 2.5, bcy + 0.6], [bx + q * 2.5 + 3.4, bcy - 4.2]], B0);   // v-neck
+    rrect(bx - rx - 1, bcy + 3, 2 * rx + 2, 2.8, 1, BELT);
+    if (lookF || sideV) rrect(bx + (sideV ? sideV * 5 : q * 3.5) - 1.8, bcy + 2.5, 3.6, 3.8, 0.9, BUCK);
+    ctx.restore(); ctx.beginPath(); ctx.ellipse(sx(bx), sy(bcy), rx * Z, ry * Z, 0, 0, 6.2832); olStroke();
+  };
+  if (s.roll != null) {                                  // tumble: curled into a furry ball with the tunic showing
     const ang = s.roll * 12.57 * fx, cy = y - 12; shad(x, y, 13, 5);
     ctx.save(); ctx.translate(sx(x), sy(cy)); ctx.rotate(ang); ctx.scale(Z, Z);
     const E = (px, py, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 6.2832); ctx.fill(); ctx.strokeStyle = OLC; ctx.lineWidth = 1.5; ctx.stroke(); };
-    E(0, 0, 12, 12, B0); E(-3, 4, 6, 5, BEL); E(7, -3, 6, 5, SNT); E(10.5, -5, 1.8, 1.8, NOSE); E(-2, -10, 2.8, 2.2, EAR); E(-7, 7, 3, 2.4, FT); E(4, 9, 3, 2.4, FT); E(-1, -13.5, 3.8, 3.4, ORG);
+    E(0, 0, 12, 12, B0); E(-2, 4, 8, 6, TC0); E(7, -4, 6.5, 5, SNT); E(11, -6, 1.8, 1.8, NOSE); E(-3, -10, 2.8, 2.2, EAR); E(-7, 8, 3, 2.4, FT); E(4, 9.5, 3, 2.4, FT);
     ctx.restore(); return;
   }
   const dir = s.dir || (fx > 0 ? 'r' : 'l'), V = { r: [1, 0], dr: [0.71, 0.71], d: [0, 1], dl: [-0.71, 0.71], l: [-1, 0], ul: [-0.71, -0.71], u: [0, -1], ur: [0.71, -0.71] }[dir] || [1, 0], held = s.held;
@@ -258,50 +267,44 @@ SPR.playerVec = (x, y, s) => {                         // the hero: a chill capy
   const b = s.moving ? Math.sin(s.walk) : 0, breathe = s.moving ? 0 : Math.sin(Date.now() / 520) * 0.5;
   const by = y - Math.abs(b) * 1.6, tilt = b * 0.6;  // little waddle
   shad(x, y, 11, 4);
-  const scarf = cx_ => { if (a > 0) { rrect(cx_ - 8.5, by - 22.5, 17, 4.2, 2, AC[a], 'rgba(0,0,0,0.3)'); poly([[cx_ - (side ? sd : 1) * 4, by - 19], [cx_ - (side ? sd : 1) * 7, by - 14], [cx_ - (side ? sd : 1) * 1.5, by - 18.5]], AC[a]); } };
-  const hx = front ? x + 10.5 : back ? x - 10.5 : (fq || bq) ? x + sd * 10.5 : x + sd * 6 + b * 2, hy = by - 13;
+  const hx = front ? x + 10.5 : back ? x - 10.5 : (fq || bq) ? x + sd * 10 : x + sd * 5 + b * 2, hy = by - 12;
   if (side) {
     // legs swing back and forth, the far one darker
     const l1 = x - 2.5 + b * 3.4, l2 = x + 2.5 - b * 3.4;
-    rrect(l1 - 3, by - 8, 6, 7.5, 2.6, B1); ell(l1 + sd * 1.3, y - 1.4, 4, 2.3, FT);
-    if (!held) ell(x - sd * 4 - b * 2, by - 14, 2.8, 4.6, B1, -sd * 0.35);      // far arm
-    gell(x - sd * 1 + tilt, by - 13 + breathe, 10, 11.5, B0, B1); ell(x + sd * 3.5 + tilt, by - 11 + breathe, 5, 7, BEL);
-    rrect(l2 - 3, by - 8, 6, 7.5, 2.6, B0, B1); ell(l2 + sd * 1.3, y - 1.4, 4, 2.3, FT);
-    scarf(x + tilt);
-    const hb = by - 30 + breathe * 0.6, X0 = sd > 0 ? x - 8 : x - 13;
-    rrect(X0 + tilt, hb - 7.5, 21, 15, 6.5, B0, B1);                                 // the long, boxy capybara head
-    rrect((sd > 0 ? x + 6 : x - 14) + tilt, hb - 3, 8, 9.5, 4, SNT);                // snout
-    ell(x + sd * 13 + tilt, hb - 1.2, 1.7, 2, NOSE); line(x + sd * 9 + tilt, hb + 4.4, x + sd * 12.5 + tilt, hb + 4, 0.9, '#5a3a1e');
-    ell(x - sd * 4 + tilt, hb - 7.5, 3.2, 2.6, EAR); sleepy(x + sd * 3.5 + tilt, hb - 2.6); ell(x + sd * 6 + tilt, hb + 2.4, 2.2, 1.3, BLUSH);
-    orange(x - sd * 1 + tilt, hb - 10.5);
-    if (!held) ell(x + sd * 3 + b * 2.4 + tilt, by - 13, 2.9, 4.8, B0, sd * 0.3);  // near arm
+    rrect(l1 - 3, by - 7, 6, 6.5, 2.6, B1); ell(l1 + sd * 1.3, y - 1.4, 4, 2.3, FT);
+    if (!held) ell(x - sd * 4 - b * 2, by - 13, 2.8, 4.6, B1, -sd * 0.35);      // far arm
+    rrect(l2 - 3, by - 7, 6, 6.5, 2.6, B0, B1); ell(l2 + sd * 1.3, y - 1.4, 4, 2.3, FT);
+    body(x - sd * 1.5 + tilt, by - 12 + breathe, 11.5, 10.5, 0, false, sd);
+    const hb = by - 24.5 + breathe * 0.6, X0 = (sd > 0 ? x - 7 : x - 16) + tilt;
+    rrect(X0, hb - 8, 23, 15.5, 7, B0, B1);                                      // the long, boxy capybara head growing out of the body
+    rrect((sd > 0 ? x + 6.5 : x - 16) + tilt, hb - 5.5, 9.5, 11.5, 5, SNT);           // darker snout
+    ell(x + sd * 14 + tilt, hb - 2.6, 1.5, 1.9, NOSE); line(x + sd * 10 + tilt, hb + 4.4, x + sd * 13.5 + tilt, hb + 4, 0.9, '#5a3a1e');
+    ell(x - sd * 3.5 + tilt, hb - 8, 3.2, 2.6, EAR); eye(x + sd * 2.5 + tilt, hb - 3.4); ell(x + sd * 4.5 + tilt, hb + 1.8, 2, 1.2, BLUSH);
+    if (!held) ell(x + sd * 5 + b * 2.4 + tilt, by - 11, 2.8, 4.4, B0, sd * 0.3);  // near arm
   } else {
     // front, back and the two three-quarter views. q shifts face and body toward the side it looks at
     const q = (fq || bq) ? sd : 0, lookF = front || fq;
     const lu = Math.max(0, b) * 2.4, ru = Math.max(0, -b) * 2.4;
-    rrect(x - 8 - tilt + q, by - 8 - lu, 6, 7.5, 2.6, B1); rrect(x + 2 - tilt + q, by - 8 - ru, 6, 7.5, 2.6, B1);
+    rrect(x - 8 - tilt + q, by - 7 - lu, 6, 6.5, 2.6, B1); rrect(x + 2 - tilt + q, by - 7 - ru, 6, 6.5, 2.6, B1);
     ell(x - 5 - tilt + q * 2, y - 1.3 - lu, 4.2, 2.4, FT); ell(x + 5 - tilt + q * 2, y - 1.3 - ru, 4.2, 2.4, FT);
     const as = b * 1.8;
-    if (q) ell(x - q * 9.5 + tilt, by - 13 - as, 2.8, 4.6, B1, q * 0.35);                 // far arm, behind the body
-    gell(x + tilt - q * 0.5, by - 13 + breathe, 11, 11.5, B0, B1);
-    if (lookF) ell(x + tilt + q * 3, by - 11 + breathe, q ? 6 : 7, 7.5, BEL);
-    if (!q) ell(x - 10.5 + tilt, by - 13 + as, 3, 5, B1, 0.35);
-    if (!held) ell(x + (q ? q * 9.5 : 10.5) + tilt, by - 13 + (q ? as : -as), 3, 5, B0, -(q || 1) * 0.35);
-    scarf(x + tilt + q * 1.5);
-    const hb = by - 30 + breathe * 0.6, hx0 = x + tilt + q * 1.5;
-    if (bq) ell(hx0 + q * 9.5, hb + 2.6, 3.4, 4.4, SNT);                                     // snout peeking out from behind
-    rrect(hx0 - 9.5, hb - 9.5, 19, 19, 7.5, B0, B1);
-    if (q) { ell(hx0 - q * (lookF ? 5.6 : 8), hb - 9.4, 3, 2.3, EAR); ell(hx0 + q * (lookF ? 8.4 : 5.4), hb - 9.6, 3, 2.3, EAR); }
-    else { ell(hx0 - 7.4, hb - 9.4, 3, 2.3, EAR); ell(hx0 + 7.4, hb - 9.4, 3, 2.3, EAR); }
+    if (q) ell(x - q * 9.5 + tilt, by - 12 - as, 2.8, 4.6, B1, q * 0.35);                 // far arm, behind the body
+    body(x + tilt - q * 0.5, by - 12 + breathe, 12, 10.5, q, lookF, 0);
+    if (!q) ell(x - 10.8 + tilt, by - 12 + as, 3, 5, B0, 0.35);
+    if (!held) ell(x + (q ? q * 9.8 : 10.8) + tilt, by - 12 + (q ? as : -as), 3, 5, B0, -(q || 1) * 0.35);
+    const hb = by - 25 + breathe * 0.6, hx0 = x + tilt + q * 2;
+    if (bq) rrect(hx0 + (q > 0 ? 5.5 : -13.5), hb - 3, 8, 10, 4.5, SNT);                          // snout peeking out from behind
+    rrect(hx0 - 10, hb - 8.5, 20, 17, 7.5, B0, B1);
+    if (q) { ell(hx0 - q * (lookF ? 6 : 7.6), hb - 8.8, 3, 2.3, EAR); ell(hx0 + q * (lookF ? 7.6 : 5), hb - 9, 3, 2.3, EAR); }
+    else { ell(hx0 - 7.4, hb - 8.8, 3, 2.3, EAR); ell(hx0 + 7.4, hb - 8.8, 3, 2.3, EAR); }
     if (lookF) {
-      const mx = hx0 + q * 3.2;                                                               // the big flat muzzle
-      rrect(mx - 7, hb + 0.2, 14, 10, 4.8, SNT);
-      ell(mx + q * 1.2, hb + 1.4, 4.2, 2.2, NOSE); circ(mx - 1.4 + q * 1.2, hb + 1.8, 0.6, '#7a5a40'); circ(mx + 1.4 + q * 1.2, hb + 1.8, 0.6, '#7a5a40');
-      line(mx, hb + 3.8, mx, hb + 5.4, 0.9, '#5a3a1e'); line(mx - 2.4, hb + 5.8, mx, hb + 5.4, 0.9, '#5a3a1e'); line(mx, hb + 5.4, mx + 2.4, hb + 5.8, 0.9, '#5a3a1e');
-      if (q) { sleepy(hx0 - q * 2.4, hb - 3.6); sleepy(hx0 + q * 5.6, hb - 3.6); ell(hx0 - q * 5.4, hb + 1, 1.7, 1.1, BLUSH); ell(hx0 + q * 8.6, hb + 1.2, 1.5, 1.2, BLUSH); }
-      else { sleepy(hx0 - 4.4, hb - 3.6); sleepy(hx0 + 4.4, hb - 3.6); ell(hx0 - 7.6, hb + 1, 1.9, 1.2, BLUSH); ell(hx0 + 7.6, hb + 1, 1.9, 1.2, BLUSH); }
+      const mx = hx0 + q * 4;                                                                 // the big flat muzzle, pushed toward where it looks
+      rrect(mx - 7.5, hb - 1, 15, 10, 5, SNT);
+      ell(mx - 2.2 + q * 1.4, hb + 1, 1.4, 1.1, NOSE); ell(mx + 2.2 + q * 1.4, hb + 1, 1.4, 1.1, NOSE);
+      line(mx, hb + 3.6, mx, hb + 5.2, 0.9, '#5a3a1e'); line(mx - 2.4, hb + 5.6, mx, hb + 5.2, 0.9, '#5a3a1e'); line(mx, hb + 5.2, mx + 2.4, hb + 5.6, 0.9, '#5a3a1e');
+      if (q) { eye(hx0 - q * 2.6, hb - 3.8); eye(hx0 + q * 5.2, hb - 3.8); ell(hx0 - q * 5.8, hb + 0.8, 1.6, 1.1, BLUSH); }
+      else { eye(hx0 - 4.6, hb - 3.8); eye(hx0 + 4.6, hb - 3.8); ell(hx0 - 7.6, hb + 0.8, 1.9, 1.2, BLUSH); ell(hx0 + 7.6, hb + 0.8, 1.9, 1.2, BLUSH); }
     }
-    orange(hx0 + 1 - q * 1.5, hb - 12.5);
   }
   if (held) {
     const idle = { d: -1.15, u: Math.PI + 1.15, r: -1.2, l: Math.PI + 1.2, dr: -1.2, dl: Math.PI + 1.2, ur: -1.35, ul: Math.PI + 1.35 }[dir];
