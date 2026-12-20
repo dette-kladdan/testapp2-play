@@ -1397,7 +1397,7 @@ function drawHUD() {
     ctx.beginPath(); ctx.arc(px_, py_, 24, 0, 6.2832); ctx.fillStyle = grad(py_ - 24, 48, ['#b9b3a6', '#6a645a']); ctx.fill(); ctx.strokeStyle = '#2b1b12'; ctx.lineWidth = 3; ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.arc(px_, py_, 19, 0, 6.2832); ctx.clip(); ctx.fillStyle = grad(py_ - 19, 38, ['#bfe6ff', '#8fd0a0']); ctx.fillRect(px_ - 20, py_ - 20, 40, 40);
     { const oz = Z, ox = cx, oy = cy; Z = 1.45; cx = (W / 2 - px_) / Z; cy = -30 - (py_ + 4 - H / 2) / Z;   // the hero sprite itself, framed on its face
-      try { ART.sprite('playerVec', 0, 0, { dir: 'd', fx: 1 }); } finally { Z = oz; cx = ox; cy = oy; } }
+      try { ART.sprite('player', 0, 0, { dir: 'd', fx: 1 }); } finally { Z = oz; cx = ox; cy = oy; } }
     ctx.restore();
     ctx.beginPath(); ctx.arc(px_ + 17, py_ + 17, 10, 0, 6.2832); ctx.fillStyle = grad(py_ + 7, 20, UI.gold); ctx.fill(); ctx.strokeStyle = '#2b1b12'; ctx.lineWidth = 2; ctx.stroke(); tx(String(plv()), px_ + 17, py_ + 11, 12, '#3a2a10', 'center', true); }
   chip(6, 54, 150, 24, () => { glassIcon(22, 66, 8); tx(String(S.glass), 34, 59, 13, '#9ff3ea', 'left', true); tx('bag ' + bagCount() + '/' + cap, 150, 60, 11, bagFull() ? '#ffab8a' : '#e8e0f0', 'right', true); });

@@ -538,7 +538,56 @@ SPR.brazier = (x, y, s) => {
 };
 SPR.key = (x, y, s) => { const b = Math.sin((s.t || 0) / 250) * 2; shad(x, y, 7, 2.5, 0.25); circ(x - 4, y - 14 + b, 4.4, '#ffd36a'); circ(x - 4, y - 14 + b, 1.8, '#a8782a'); line(x - 1, y - 14 + b, x + 8, y - 14 + b, 2.4, '#ffd36a'); line(x + 6, y - 14 + b, x + 6, y - 10 + b, 2, '#ffd36a'); line(x + 3, y - 14 + b, x + 3, y - 11 + b, 2, '#ffd36a'); };
 SPR.torch = (x, y) => { const f = 1 + Math.sin(Date.now() / 120) * 0.25; line(x, y, x, y - 14, 4, '#6b4423'); gell(x, y - 18 - 4 * f, 5, 7 * f, '#ffe27a', '#ff8a1c'); };
+// ---------------------------------------------------------------- sprite sheets (web/gfx/, made in tools/studio)
+// GFX (web/gfx/gfx.js) says how each sheet is cut. A sprite with a loaded sheet is drawn from it,
+// anything else still falls back to the code-drawn SPR.* below, so the art can be swapped one piece at a time.
+const GFXI = {};
+(function gfxLoad() {
+  if (typeof GFX === 'undefined') return;
+  for (const k in GFX) {
+    const g = GFX[k], im = new Image();
+    im.onload = () => { GFXI[k] = { im, white: null }; };
+    im.src = (window.GFX_DATA && window.GFX_DATA[g.src]) || (g.src + '?v=' + (g.v || 1));
+  }
+})();
+function gfxWhite(e) {                                   // white silhouette of a sheet, for the hit flash
+  if (!e.white) { const c = document.createElement('canvas'); c.width = e.im.width; c.height = e.im.height; const g = c.getContext('2d'); g.drawImage(e.im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); e.white = c; }
+  return e.white;
+}
+const GFX_MIRROR = { l: 'r', dl: 'dr', ul: 'ur' };
+function gfxDraw(name, x, y, s) {
+  const g = typeof GFX !== 'undefined' && GFX[name], e = GFXI[name];
+  if (!g || !e) return false;
+  let row = 0, col = 0, flip = false, d = s.dir || ((s.fx || 1) < 0 ? 'l' : 'r');
+  if (g.dirs) { if (g.dirs.indexOf(d) < 0 && GFX_MIRROR[d]) { flip = true; d = GFX_MIRROR[d]; } row = Math.max(0, g.dirs.indexOf(d)); }
+  else if (g.flip && (s.fx || 1) < 0) flip = true;
+  const A = g.anims || {};
+  let an = null, t = 0;
+  if (s.roll != null && A.roll) { an = A.roll; t = s.roll; }
+  else if (s.moving && A.walk) { an = A.walk; t = (((s.walk || 0) / 6.2832) % 1 + 1) % 1; }
+  else if (A.idle) { an = A.idle; t = (Date.now() / 1000 * (an.fps || 2) / an.cols.length) % 1; }
+  if (an) { col = an.cols[Math.min(an.cols.length - 1, Math.floor(t * an.cols.length))]; if (an.row != null) { row = an.row; flip = false; } }
+  else if (g.variants) col = (s.v | 0) % g.variants;
+  const sc = g.scale || 1;
+  if (g.shadow) shad(x, y, g.shadow[0], g.shadow[1]);
+  const x0 = sx(x - g.ax * sc), y0 = sy(y - g.ay * sc), dw = g.fw * sc * Z, dh = g.fh * sc * Z;
+  ctx.save();
+  if (flip) { ctx.translate(sx(x) * 2, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(s.f ? gfxWhite(e) : e.im, col * g.fw, row * g.fh, g.fw, g.fh, x0, y0, dw, dh);
+  ctx.restore();
+  // a held tool or weapon (still code-drawn) in the hand
+  if (g.hand && s.held && s.roll == null) {
+    const hp = g.hand[d] || [8, -12], hx = x + (flip ? -hp[0] : hp[0]), hy = y + hp[1], dir = s.dir || d;
+    const idle = { d: -1.15, u: Math.PI + 1.15, r: -1.2, l: Math.PI + 1.2, dr: -1.2, dl: Math.PI + 1.2, ur: -1.35, ul: Math.PI + 1.35 }[dir];
+    let ang = idle, ox = 0, oy = 0;
+    if (s.sm === 'chop') { const sg = Math.cos(s.sa) >= 0 ? 1 : -1, u = Math.min(1, s.su / 0.75), k = u * u, from = s.sa - 1.9 * sg; ang = from + (s.sa - from) * k; ox = Math.cos(s.sa) * 3 * k; oy = Math.sin(s.sa) * 3 * k; }
+    else if (s.sm === 'swing') { const sg = Math.cos(s.sa) >= 0 ? 1 : -1; if (s.held === 'bow') ang = s.sa; else ang = s.sa - 1.1 * sg + 2.2 * sg * s.su; }
+    const o = OL; OL = 1; try { heldDraw(s.held, hx + ox, hy + oy, ang, s.wl | 0); } finally { OL = o; }
+  }
+  return true;
+}
 ART.sprite = function (name, x, y, s) {
+  if (gfxDraw(name, x, y, s || {})) return;
   if (sheetDraw(name, x, y, 'spr')) return;
   const f = SPR[name]; if (!f) return;
   const o = OL; OL = 1;
