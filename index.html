@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Testapp2</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14161b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="gfx/icon-192.png">
+<link rel="apple-touch-icon" href="gfx/icon-192.png">
 <style>
 html,body{margin:0;height:100%;background:#14161b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100vw;height:100vh;touch-action:none}
@@ -12,9 +18,10 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <body>
 <canvas id="c"></canvas>
 <!-- Grafiken (art.js) är skild från världen (world.js) och spelet (game.js). -->
-<script src="gfx/gfx.js?v=1797812050299"></script>
-<script src="art.js?v=1797812050299"></script>
-<script src="world.js?v=1797812050299"></script>
-<script src="game.js?v=1797812050299"></script>
+<script src="gfx/gfx.js?v=1797836949360"></script>
+<script src="art.js?v=1797836949360"></script>
+<script src="world.js?v=1797836949360"></script>
+<script src="game.js?v=1797836949360"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
