@@ -2,7 +2,7 @@
 const GFX = {
  "tile_meadow": {
   "src": "gfx/tile_meadow.png",
-  "v": 1797811477039,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -13,7 +13,7 @@ const GFX = {
  },
  "edge_meadow": {
   "src": "gfx/edge_meadow.png",
-  "v": 1797811478056,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -24,7 +24,7 @@ const GFX = {
  },
  "tile_forest": {
   "src": "gfx/tile_forest.png",
-  "v": 1797811479069,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -35,7 +35,7 @@ const GFX = {
  },
  "edge_forest": {
   "src": "gfx/edge_forest.png",
-  "v": 1797811480091,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -46,7 +46,7 @@ const GFX = {
  },
  "tile_quarry": {
   "src": "gfx/tile_quarry.png",
-  "v": 1797811481101,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -57,7 +57,7 @@ const GFX = {
  },
  "edge_quarry": {
   "src": "gfx/edge_quarry.png",
-  "v": 1797811482117,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -68,7 +68,7 @@ const GFX = {
  },
  "tile_swamp": {
   "src": "gfx/tile_swamp.png",
-  "v": 1797811483130,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -79,7 +79,7 @@ const GFX = {
  },
  "edge_swamp": {
   "src": "gfx/edge_swamp.png",
-  "v": 1797811484142,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -90,7 +90,7 @@ const GFX = {
  },
  "tile_plateau": {
   "src": "gfx/tile_plateau.png",
-  "v": 1797811485155,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -101,7 +101,7 @@ const GFX = {
  },
  "edge_plateau": {
   "src": "gfx/edge_plateau.png",
-  "v": 1797811486175,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -112,7 +112,7 @@ const GFX = {
  },
  "tile_path": {
   "src": "gfx/tile_path.png",
-  "v": 1797811487191,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -123,7 +123,7 @@ const GFX = {
  },
  "edge_path": {
   "src": "gfx/edge_path.png",
-  "v": 1797811488210,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -134,7 +134,7 @@ const GFX = {
  },
  "tile_sand": {
   "src": "gfx/tile_sand.png",
-  "v": 1797811489224,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -145,7 +145,7 @@ const GFX = {
  },
  "edge_sand": {
   "src": "gfx/edge_sand.png",
-  "v": 1797811490241,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -156,7 +156,7 @@ const GFX = {
  },
  "tile_water": {
   "src": "gfx/tile_water.png",
-  "v": 1797811491262,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -169,7 +169,7 @@ const GFX = {
  },
  "foam": {
   "src": "gfx/foam.png",
-  "v": 1797811492281,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -180,7 +180,7 @@ const GFX = {
  },
  "tile_mountain": {
   "src": "gfx/tile_mountain.png",
-  "v": 1797811493305,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -192,7 +192,7 @@ const GFX = {
  },
  "edge_mountain": {
   "src": "gfx/edge_mountain.png",
-  "v": 1797811494331,
+  "v": 1797839478923,
   "rows": "themes: green grey red moss",
   "fw": 128,
   "fh": 128,
@@ -204,19 +204,19 @@ const GFX = {
  },
  "tile_crack": {
   "src": "gfx/tile_crack.png",
-  "v": 1797811495350,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
   "ax": 0,
   "ay": 0,
   "tile": true,
-  "layout": "closed open",
+  "layout": "closed open seam",
   "rows": "themes"
  },
  "tile_gate": {
   "src": "gfx/tile_gate.png",
-  "v": 1797811496366,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -227,7 +227,7 @@ const GFX = {
  },
  "tile_bridge": {
   "src": "gfx/tile_bridge.png",
-  "v": 1797811497387,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -238,7 +238,7 @@ const GFX = {
  },
  "tile_dungeon": {
   "src": "gfx/tile_dungeon.png",
-  "v": 1797811498405,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 128,
   "scale": 0.25,
@@ -250,7 +250,7 @@ const GFX = {
  },
  "tree": {
   "src": "gfx/tree.png",
-  "v": 1797811499451,
+  "v": 1797839478923,
   "fw": 304,
   "fh": 368,
   "scale": 0.25,
@@ -267,7 +267,7 @@ const GFX = {
  },
  "stump": {
   "src": "gfx/stump.png",
-  "v": 1797811500470,
+  "v": 1797839478923,
   "fw": 120,
   "fh": 88,
   "scale": 0.25,
@@ -276,7 +276,7 @@ const GFX = {
  },
  "rock": {
   "src": "gfx/rock.png",
-  "v": 1797811501485,
+  "v": 1797839478923,
   "fw": 160,
   "fh": 136,
   "scale": 0.25,
@@ -289,7 +289,7 @@ const GFX = {
  },
  "iron": {
   "src": "gfx/iron.png",
-  "v": 1797811502497,
+  "v": 1797839478923,
   "fw": 160,
   "fh": 136,
   "scale": 0.25,
@@ -299,7 +299,7 @@ const GFX = {
  },
  "rockdead": {
   "src": "gfx/rockdead.png",
-  "v": 1797811503515,
+  "v": 1797839478923,
   "fw": 120,
   "fh": 64,
   "scale": 0.25,
@@ -308,7 +308,7 @@ const GFX = {
  },
  "crystal": {
   "src": "gfx/crystal.png",
-  "v": 1797811504531,
+  "v": 1797839478923,
   "fw": 136,
   "fh": 160,
   "scale": 0.25,
@@ -317,7 +317,7 @@ const GFX = {
  },
  "tuft": {
   "src": "gfx/tuft.png",
-  "v": 1797811505551,
+  "v": 1797839478923,
   "fw": 112,
   "fh": 104,
   "scale": 0.25,
@@ -327,7 +327,7 @@ const GFX = {
  },
  "bush": {
   "src": "gfx/bush.png",
-  "v": 1797811506569,
+  "v": 1797839478923,
   "fw": 144,
   "fh": 112,
   "scale": 0.25,
@@ -337,7 +337,7 @@ const GFX = {
  },
  "flower": {
   "src": "gfx/flower.png",
-  "v": 1797811507591,
+  "v": 1797839478923,
   "fw": 80,
   "fh": 80,
   "scale": 0.25,
@@ -348,7 +348,7 @@ const GFX = {
  },
  "mushroom": {
   "src": "gfx/mushroom.png",
-  "v": 1797811508608,
+  "v": 1797839478923,
   "fw": 88,
   "fh": 72,
   "scale": 0.25,
@@ -357,7 +357,7 @@ const GFX = {
  },
  "reed": {
   "src": "gfx/reed.png",
-  "v": 1797811509625,
+  "v": 1797839478923,
   "fw": 88,
   "fh": 120,
   "scale": 0.25,
@@ -366,7 +366,7 @@ const GFX = {
  },
  "lily": {
   "src": "gfx/lily.png",
-  "v": 1797811510643,
+  "v": 1797839478923,
   "fw": 88,
   "fh": 48,
   "scale": 0.25,
@@ -375,7 +375,7 @@ const GFX = {
  },
  "log": {
   "src": "gfx/log.png",
-  "v": 1797811511663,
+  "v": 1797839478923,
   "fw": 160,
   "fh": 72,
   "scale": 0.25,
@@ -384,7 +384,7 @@ const GFX = {
  },
  "pile": {
   "src": "gfx/pile.png",
-  "v": 1797811512672,
+  "v": 1797839478923,
   "fw": 120,
   "fh": 72,
   "scale": 0.25,
@@ -393,7 +393,7 @@ const GFX = {
  },
  "stick": {
   "src": "gfx/stick.png",
-  "v": 1797811513689,
+  "v": 1797839478923,
   "fw": 88,
   "fh": 48,
   "scale": 0.25,
@@ -403,7 +403,7 @@ const GFX = {
  },
  "pebble": {
   "src": "gfx/pebble.png",
-  "v": 1797811514706,
+  "v": 1797839478923,
   "fw": 64,
   "fh": 48,
   "scale": 0.25,
@@ -413,7 +413,7 @@ const GFX = {
  },
  "shell": {
   "src": "gfx/shell.png",
-  "v": 1797811515723,
+  "v": 1797839478923,
   "fw": 56,
   "fh": 40,
   "scale": 0.25,
@@ -423,7 +423,7 @@ const GFX = {
  },
  "soul": {
   "src": "gfx/soul.png",
-  "v": 1797811516753,
+  "v": 1797839478923,
   "fw": 104,
   "fh": 136,
   "scale": 0.25,
@@ -441,7 +441,7 @@ const GFX = {
  },
  "rabbit": {
   "src": "gfx/rabbit.png",
-  "v": 1797811517770,
+  "v": 1797839478923,
   "fw": 136,
   "fh": 136,
   "scale": 0.25,
@@ -487,7 +487,7 @@ const GFX = {
  },
  "deer": {
   "src": "gfx/deer.png",
-  "v": 1797811518786,
+  "v": 1797839478923,
   "fw": 184,
   "fh": 192,
   "scale": 0.25,
@@ -533,7 +533,7 @@ const GFX = {
  },
  "boar": {
   "src": "gfx/boar.png",
-  "v": 1797811519809,
+  "v": 1797839478923,
   "fw": 192,
   "fh": 152,
   "scale": 0.25,
@@ -579,7 +579,7 @@ const GFX = {
  },
  "wolf": {
   "src": "gfx/wolf.png",
-  "v": 1797811520833,
+  "v": 1797839478923,
   "fw": 200,
   "fh": 176,
   "scale": 0.25,
@@ -625,7 +625,7 @@ const GFX = {
  },
  "goblin": {
   "src": "gfx/goblin.png",
-  "v": 1797811521853,
+  "v": 1797839478923,
   "fw": 200,
   "fh": 200,
   "scale": 0.25,
@@ -671,7 +671,7 @@ const GFX = {
  },
  "archer": {
   "src": "gfx/archer.png",
-  "v": 1797811522890,
+  "v": 1797839478923,
   "fw": 200,
   "fh": 208,
   "scale": 0.25,
@@ -717,7 +717,7 @@ const GFX = {
  },
  "brute": {
   "src": "gfx/brute.png",
-  "v": 1797811523938,
+  "v": 1797839478923,
   "fw": 288,
   "fh": 320,
   "scale": 0.25,
@@ -763,7 +763,7 @@ const GFX = {
  },
  "slime": {
   "src": "gfx/slime.png",
-  "v": 1797811524965,
+  "v": 1797839478923,
   "fw": 160,
   "fh": 136,
   "scale": 0.25,
@@ -809,7 +809,7 @@ const GFX = {
  },
  "crab": {
   "src": "gfx/crab.png",
-  "v": 1797811525975,
+  "v": 1797839478923,
   "fw": 176,
   "fh": 128,
   "scale": 0.25,
@@ -855,7 +855,7 @@ const GFX = {
  },
  "frog": {
   "src": "gfx/frog.png",
-  "v": 1797811526991,
+  "v": 1797839478923,
   "fw": 144,
   "fh": 136,
   "scale": 0.25,
@@ -901,7 +901,7 @@ const GFX = {
  },
  "snail": {
   "src": "gfx/snail.png",
-  "v": 1797811528021,
+  "v": 1797839478923,
   "fw": 176,
   "fh": 176,
   "scale": 0.25,
@@ -947,7 +947,7 @@ const GFX = {
  },
  "bat": {
   "src": "gfx/bat.png",
-  "v": 1797811529040,
+  "v": 1797839478923,
   "fw": 208,
   "fh": 208,
   "scale": 0.25,
@@ -993,7 +993,7 @@ const GFX = {
  },
  "golem": {
   "src": "gfx/golem.png",
-  "v": 1797811530058,
+  "v": 1797839478923,
   "fw": 280,
   "fh": 288,
   "scale": 0.25,
@@ -1039,7 +1039,7 @@ const GFX = {
  },
  "boss": {
   "src": "gfx/boss.png",
-  "v": 1797811531152,
+  "v": 1797839478923,
   "fw": 448,
   "fh": 448,
   "scale": 0.25,
@@ -1086,7 +1086,7 @@ const GFX = {
  },
  "campfire": {
   "src": "gfx/campfire.png",
-  "v": 1797811532179,
+  "v": 1797839478923,
   "fw": 136,
   "fh": 136,
   "scale": 0.25,
@@ -1110,7 +1110,7 @@ const GFX = {
  },
  "tent": {
   "src": "gfx/tent.png",
-  "v": 1797811533195,
+  "v": 1797839478923,
   "fw": 240,
   "fh": 208,
   "scale": 0.25,
@@ -1119,7 +1119,7 @@ const GFX = {
  },
  "banner": {
   "src": "gfx/banner.png",
-  "v": 1797811534207,
+  "v": 1797839478923,
   "fw": 104,
   "fh": 240,
   "scale": 0.25,
@@ -1128,7 +1128,7 @@ const GFX = {
  },
  "board": {
   "src": "gfx/board.png",
-  "v": 1797811535227,
+  "v": 1797839478923,
   "fw": 144,
   "fh": 160,
   "scale": 0.25,
@@ -1137,7 +1137,7 @@ const GFX = {
  },
  "crates": {
   "src": "gfx/crates.png",
-  "v": 1797811536244,
+  "v": 1797839478923,
   "fw": 168,
   "fh": 144,
   "scale": 0.25,
@@ -1146,7 +1146,7 @@ const GFX = {
  },
  "bench": {
   "src": "gfx/bench.png",
-  "v": 1797811537257,
+  "v": 1797839478923,
   "fw": 192,
   "fh": 160,
   "scale": 0.25,
@@ -1155,7 +1155,7 @@ const GFX = {
  },
  "chest": {
   "src": "gfx/chest.png",
-  "v": 1797811538270,
+  "v": 1797839478923,
   "fw": 128,
   "fh": 112,
   "scale": 0.25,
@@ -1164,7 +1164,7 @@ const GFX = {
  },
  "treasure": {
   "src": "gfx/treasure.png",
-  "v": 1797811539282,
+  "v": 1797839478923,
   "fw": 136,
   "fh": 136,
   "scale": 0.25,
@@ -1174,7 +1174,7 @@ const GFX = {
  },
  "shrine": {
   "src": "gfx/shrine.png",
-  "v": 1797811540296,
+  "v": 1797839478923,
   "fw": 152,
   "fh": 200,
   "scale": 0.25,
@@ -1183,7 +1183,7 @@ const GFX = {
  },
  "wreck": {
   "src": "gfx/wreck.png",
-  "v": 1797811541321,
+  "v": 1797839478923,
   "fw": 304,
   "fh": 176,
   "scale": 0.25,
@@ -1192,7 +1192,7 @@ const GFX = {
  },
  "post": {
   "src": "gfx/post.png",
-  "v": 1797811542349,
+  "v": 1797839478923,
   "fw": 48,
   "fh": 104,
   "scale": 0.25,
@@ -1201,7 +1201,7 @@ const GFX = {
  },
  "torch": {
   "src": "gfx/torch.png",
-  "v": 1797811543363,
+  "v": 1797839478923,
   "fw": 56,
   "fh": 136,
   "scale": 0.25,
@@ -1220,7 +1220,7 @@ const GFX = {
  },
  "brazier": {
   "src": "gfx/brazier.png",
-  "v": 1797811544385,
+  "v": 1797839478923,
   "fw": 104,
   "fh": 160,
   "scale": 0.25,
@@ -1235,7 +1235,7 @@ const GFX = {
  },
  "key": {
   "src": "gfx/key.png",
-  "v": 1797811545401,
+  "v": 1797839478923,
   "fw": 72,
   "fh": 48,
   "scale": 0.25,
@@ -1245,46 +1245,28 @@ const GFX = {
  },
  "cave": {
   "src": "gfx/cave.png",
-  "v": 1797811546420,
-  "fw": 256,
-  "fh": 224,
+  "v": 1797839478923,
+  "fw": 448,
+  "fh": 384,
   "scale": 0.25,
-  "ax": 128,
-  "ay": 192,
+  "ax": 224,
+  "ay": 344,
   "rowKey": "th",
   "colKey": "hid"
  },
  "gate": {
   "src": "gfx/gate.png",
-  "v": 1797811547446,
+  "v": 1797839478929,
   "fw": 336,
   "fh": 368,
   "scale": 0.25,
   "ax": 168,
   "ay": 336,
-  "colKey": "open",
-  "sockets": [
-   [
-    -30,
-    -60
-   ],
-   [
-    -30,
-    -44
-   ],
-   [
-    30,
-    -60
-   ],
-   [
-    30,
-    -44
-   ]
-  ]
+  "colKey": "open"
  },
  "gem": {
   "src": "gfx/gem.png",
-  "v": 1797811548465,
+  "v": 1797839478929,
   "fw": 48,
   "fh": 48,
   "scale": 0.25,
@@ -1292,9 +1274,38 @@ const GFX = {
   "ay": 24,
   "colBy": "v"
  },
+ "altar": {
+  "src": "gfx/altar.png",
+  "v": 1797839478929,
+  "fw": 128,
+  "fh": 176,
+  "scale": 0.25,
+  "ax": 64,
+  "ay": 160,
+  "colKey": "on"
+ },
+ "sigil": {
+  "src": "gfx/sigil.png",
+  "v": 1797839478929,
+  "fw": 176,
+  "fh": 176,
+  "scale": 0.25,
+  "ax": 88,
+  "ay": 88
+ },
+ "pointer": {
+  "src": "gfx/pointer.png",
+  "v": 1797839478933,
+  "fw": 104,
+  "fh": 80,
+  "scale": 0.25,
+  "ax": 12,
+  "ay": 40,
+  "rot": true
+ },
  "buildspot": {
   "src": "gfx/buildspot.png",
-  "v": 1797811549475,
+  "v": 1797839478933,
   "fw": 176,
   "fh": 80,
   "scale": 0.25,
@@ -1303,7 +1314,7 @@ const GFX = {
  },
  "guide": {
   "src": "gfx/guide.png",
-  "v": 1797811550493,
+  "v": 1797839478933,
   "fw": 80,
   "fh": 96,
   "scale": 0.25,
@@ -1323,7 +1334,7 @@ const GFX = {
  },
  "cabin": {
   "src": "gfx/cabin.png",
-  "v": 1797811551512,
+  "v": 1797839478933,
   "fw": 384,
   "fh": 368,
   "scale": 0.25,
@@ -1332,7 +1343,7 @@ const GFX = {
  },
  "item_axe": {
   "src": "gfx/item_axe.png",
-  "v": 1797811552527,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1342,7 +1353,7 @@ const GFX = {
  },
  "item_pick": {
   "src": "gfx/item_pick.png",
-  "v": 1797811553547,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1352,7 +1363,7 @@ const GFX = {
  },
  "item_club": {
   "src": "gfx/item_club.png",
-  "v": 1797811554569,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1369,7 +1380,7 @@ const GFX = {
  },
  "item_sword": {
   "src": "gfx/item_sword.png",
-  "v": 1797811555591,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1386,7 +1397,7 @@ const GFX = {
  },
  "item_spear": {
   "src": "gfx/item_spear.png",
-  "v": 1797811556608,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1396,7 +1407,7 @@ const GFX = {
  },
  "item_bow": {
   "src": "gfx/item_bow.png",
-  "v": 1797811557626,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1406,7 +1417,17 @@ const GFX = {
  },
  "item_rod": {
   "src": "gfx/item_rod.png",
-  "v": 1797811558644,
+  "v": 1797839478933,
+  "fw": 160,
+  "fh": 96,
+  "scale": 0.25,
+  "ax": 32,
+  "ay": 48,
+  "rot": true
+ },
+ "item_fist": {
+  "src": "gfx/item_fist.png",
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1416,7 +1437,7 @@ const GFX = {
  },
  "item_stone": {
   "src": "gfx/item_stone.png",
-  "v": 1797811559659,
+  "v": 1797839478933,
   "fw": 160,
   "fh": 96,
   "scale": 0.25,
@@ -1424,14 +1445,40 @@ const GFX = {
   "ay": 48,
   "rot": false
  },
+ "res": {
+  "src": "gfx/res.png",
+  "v": 1797839478933,
+  "fw": 80,
+  "fh": 80,
+  "scale": 0.25,
+  "ax": 40,
+  "ay": 40,
+  "colBy": "v",
+  "kinds": [
+   "wood",
+   "stone",
+   "iron",
+   "slime",
+   "tusk",
+   "fang",
+   "hide",
+   "relic",
+   "shell",
+   "core",
+   "venom",
+   "pelt",
+   "arrow",
+   "glass"
+  ]
+ },
  "player": {
   "src": "gfx/player.png",
-  "v": 1797811560695,
+  "v": 1797839478956,
   "fw": 192,
-  "fh": 192,
+  "fh": 208,
   "scale": 0.25,
   "ax": 96,
-  "ay": 176,
+  "ay": 192,
   "dirs": [
    "d",
    "dr",

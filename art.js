@@ -141,6 +141,10 @@ function gfxDraw(name, x, y, s) {
   ctx.restore();
   if (g.sockets && s.parts) s.parts.forEach((on, i) => on && g.sockets[i] && gfxDraw('gem', x + g.sockets[i][0], y + g.sockets[i][1], { v: i }));
   if (g.sparkle && Math.sin((s.t || Date.now()) / 260 + x) > 0.8) { const k = Math.sin((s.t || Date.now()) / 90 + y) * 0.5 + 0.5; line(x + 5 - 2.5 * k, y - 9, x + 5 + 2.5 * k, y - 9, 1.2, '#ffffff'); line(x + 5, y - 9 - 2.5 * k, x + 5, y - 9 + 2.5 * k, 1.2, '#ffffff'); }
+  if (g.hand && !s.held && s.sm === 'swing' && s.roll == null) {   // bare paws: a quick punch towards the target
+    const hp = g.hand[d] || [8, -12], k = Math.sin(Math.PI * Math.min(1, s.su * 1.3)), hx = x + (flip ? -hp[0] : hp[0]) * 0.5 + Math.cos(s.sa) * (4 + 12 * k), hy = y + hp[1] + Math.sin(s.sa) * (3 + 9 * k);
+    gfxDraw('item_fist', hx, hy, { ang: s.sa });
+  }
   if (g.hand && s.held && s.roll == null) {                // what the hero holds – a placeholder until the items get sheets
     const hp = g.hand[d] || [8, -12], hx = x + (flip ? -hp[0] : hp[0]), hy = y + hp[1];
     let ang = HELD_ANG[s.dir || d];
@@ -173,6 +177,12 @@ function placeholder(name, x, y, s) {
   if (Z * h > 18) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.font = Math.max(8, Math.round(4 * Z)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(name, sx(x), sy(y - h / 2 + bob) + 3); }
 }
 
+// an icon from a sheet column, in SCREEN pixels (HUD and drops): centred on X,Y and size px wide
+ART.icon = function (name, col, X, Y, size) {
+  const g = typeof GFX !== 'undefined' && GFX[name], e = GFXI[name]; if (!g || !e || col < 0) return false;
+  const k = size / (g.fw * g.scale); ctx.drawImage(e.im, col * g.fw, 0, g.fw, g.fh, X - g.ax * g.scale * k, Y - g.ay * g.scale * k, g.fw * g.scale * k, g.fh * g.scale * k); return true;
+};
+ART.resIcon = function (k, X, Y, size) { const g = typeof GFX !== 'undefined' && GFX.res; return !!g && ART.icon('res', g.kinds.indexOf(k), X, Y, size * 1.25); };
 ART.sprite = function (name, x, y, s) { s = s || {}; if (!gfxDraw(name, x, y, s)) placeholder(name, x, y, s); };
 // ---- ground. Each tile: its base picture, then (on water) shore foam, then the borders that higher
 // neighbours lay over it, lowest first. Cliffs get a rock face where the ground south of them is open.
@@ -196,8 +206,10 @@ function tileImg(name, col, row, x, y) {            // one 32x32 piece from a ti
 }
 // cliffs: 2 = the last wall tile above open ground (lower face), 1 = the one above it (upper face), 0 = plain top
 const isWall = t => t === 7;
-function faceKind(tx, ty) { if (tAt(tx, ty) !== 7) return 0; if (!isWall(tAt(tx, ty + 1))) return 2; if (!isWall(tAt(tx, ty + 2))) return 1; return 0; }
-const tAt = (tx, ty) => (typeof tileAt === 'function' ? tileAt(tx, ty) : 0);
+function faceKind(tx, ty) { if (!isWall(tAt(tx, ty))) return 0; if (!isWall(tAt(tx, ty + 1))) return 2; if (!isWall(tAt(tx, ty + 2))) return 1; return 0; }
+// a closed pass (8) looks like the mountain around it: one rock wall with a crack in it
+const crackShut = (tx, ty) => !(typeof gateOpenAt === 'function' && gateOpenAt(tx, ty));
+const tAt = (tx, ty) => { const t = typeof tileAt === 'function' ? tileAt(tx, ty) : 0; return t === 8 && crackShut(tx, ty) ? 7 : t; };
 const isWet = t => t === 6 || t === 10;
 function groundOf(t) { return t === 10 ? 6 : t; }    // a bridge counts as water for its neighbours
 function drawEdges(id, tx, ty, x, y) {
@@ -223,6 +235,11 @@ function drawEdges(id, tx, ty, x, y) {
     for (const c of ['NE', 'SE', 'SW', 'NW']) { const a = is(c[0]), b = is(c[1]); if (a && b) tileImg(nm, EDGE_COL['i' + c], row, x, y); else if (!a && !b && is(c)) tileImg(nm, EDGE_COL['o' + c], row, x, y); }
   }
 }
+function drawFace(tx, ty, x, y, th, f) {
+  if (!f) return tileImg('tile_mountain', (hash(tx, ty) * 4) | 0, th, x, y);
+  const ry = f === 2 ? ty : ty + 1, oL = !isWall(tAt(tx - 1, ry)), oR = !isWall(tAt(tx + 1, ry)), base = f === 2 ? 9 : 4;
+  return tileImg('tile_mountain', base + (oL && oR ? 4 : oL ? 2 : oR ? 3 : (hash(tx, ry) > 0.5 ? 1 : 0)), th, x, y);
+}
 function drawTileGfx(id, tx, ty, x, y) {
   const h = hash(tx, ty), v4 = (h * 4) | 0;
   if (id >= 20) {                                    // dungeon
@@ -233,13 +250,13 @@ function drawTileGfx(id, tx, ty, x, y) {
     if (id === 23) return tileImg('tile_dungeon', 6, th, x, y);
     return false;
   }
+  const shut = id === 7 && typeof tileAt === 'function' && tileAt(tx, ty) === 8;   // ART.tile already turned a closed pass into 7
   if (id === 7) {
     const th = cliffTheme(tx, ty), f = faceKind(tx, ty);
-    if (!f) return tileImg('tile_mountain', v4, th, x, y);
-    const ry = f === 2 ? ty : ty + 1, oL = !isWall(tAt(tx - 1, ry)), oR = !isWall(tAt(tx + 1, ry)), base = f === 2 ? 9 : 4;
-    return tileImg('tile_mountain', base + (oL && oR ? 4 : oL ? 2 : oR ? 3 : (hash(tx, ry) > 0.5 ? 1 : 0)), th, x, y);
+    if (shut && f === 2 && hash(tx * 7, ty) < 0.45) { drawFace(tx, ty, x, y, th, f); return tileImg('tile_crack', 2, th, x, y); }   // the crack in the wall
+    return drawFace(tx, ty, x, y, th, f);
   }
-  if (id === 8) return tileImg('tile_crack', typeof gateOpenAt === 'function' && gateOpenAt(tx, ty) ? 1 : 0, cliffTheme(tx, ty), x, y);
+  if (id === 8) return tileImg('tile_crack', 1, cliffTheme(tx, ty), x, y);
   if (id === 9) return tileImg('tile_gate', typeof gateOpenAt === 'function' && gateOpenAt(tx, ty) ? 1 : 0, 0, x, y);
   if (id === 6 || id === 10) {
     const fr = Math.floor(Date.now() / 1000 * 1.2 + h * 2) % 2, ok = tileImg('tile_water', h > 0.5 ? 1 : 0, fr, x, y);
@@ -251,6 +268,7 @@ function drawTileGfx(id, tx, ty, x, y) {
 }
 ART.tile = function (id, tx, ty) {
   const x = tx * TS, y = ty * TS;
+  if (id === 8 && crackShut(tx, ty)) id = 7;
   if (!drawTileGfx(id, tx, ty, x, y)) { R(x, y, TS, TS, PH_TILE[id] || '#888'); return; }
   if (id < 20) drawEdges(id, tx, ty, x, y);
 };

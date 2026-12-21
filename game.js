@@ -381,6 +381,14 @@ function give(kind, base, x, y, nomult, nocap) {
 }
 
 // ---------------------------------------------------------------- chopping and mining
+// chopped/mined things pop out as loot that you pick up, like enemy drops (counted for quests at once)
+function dropRes(kind, base, x, y) {
+  let n = Math.max(1, Math.round(base * lootMult())); n = Math.min(n, bagCap() - bagCount() - LOOT.reduce((t, l) => t + l.n, 0));
+  if (n <= 0) return 0;
+  qEvent(kind, n);
+  const parts_ = Math.min(n, 4); for (let i = 0; i < parts_; i++) spawnLoot(kind, Math.floor(n / parts_) + (i < n % parts_ ? 1 : 0), x, y - 6);
+  return n;
+}
 const hasTool = o => (o.type === 'tree' ? S.lv.axe : S.lv.pick) >= 1;
 const toolDmg = o => (o.type === 'tree' ? CFG.tool.axe[S.lv.axe] : CFG.tool.pick[S.lv.pick]);
 function hitObj(o, d) {
@@ -391,7 +399,7 @@ function hitObj(o, d) {
   o.hp -= d;
   if (o.hp <= 0) {
     o.dead = true; markDead(o);
-    give(o.type === 'tree' ? 'wood' : o.type === 'rock' ? 'stone' : 'iron', CFG.res[o.type].give, o.x, o.y);
+    dropRes(o.type === 'tree' ? 'wood' : o.type === 'rock' ? 'stone' : 'iron', CFG.res[o.type].give, o.x, o.y);
     burst(o.x, o.y - 18, o.type === 'tree' ? '#3a8a3a' : '#8a8f98', 12, 90);
   }
 }
@@ -891,7 +899,7 @@ const GUIDE = [
   { txt: () => 'Build the craft bench at the glowing spot', done: () => built('bench'), tgt: () => stPos('bench'), rew: { glass: 5 } },
   { txt: () => 'Collect 10 sticks for a chest (' + Math.min(10, have('wood')) + '/10)', done: () => built('chest') || have('wood') >= 10, tgt: () => nearestPick('stick'), rew: {} },
   { txt: () => 'Build the chest to store your things safely', done: () => built('chest'), tgt: () => stPos('chest'), rew: { glass: 5, stone: 3 } },
-  { txt: () => 'Craft a stone axe and pickaxe at the bench (wood ' + Math.min(11, have('wood')) + '/11, stone ' + Math.min(8, have('stone')) + '/8)', done: () => S.lv.axe >= 1 && S.lv.pick >= 1, tgt: () => ((S.wood + S.stone > 0) ? stPos('chest') : null) || (have('wood') < 11 ? nearestPick('stick') : have('stone') < 8 ? nearestPick('pebble') : stPos('bench')), rew: { glass: 10 } },
+  { txt: () => 'Craft a stone axe and pickaxe at the bench (wood ' + Math.min(11, have('wood')) + '/11, stone ' + Math.min(8, have('stone')) + '/8)', done: () => S.lv.axe >= 1 && S.lv.pick >= 1, tgt: () => (have('wood') < 11 ? nearestPick('stick') : have('stone') < 8 ? nearestPick('pebble') : stPos('bench')), rew: { glass: 10 } },
   { txt: () => 'Follow the path north over the grassland to the ritual place', done: () => !!S.ritualSeen, tgt: () => ({ x: CAVEP.x, y: CAVEP.y + 150 }), rew: { glass: 10 } },
   { txt: () => 'The forest is open now! Go west and look for the Slime King', done: () => zoneAt(Math.floor(p.x / TS), Math.floor(p.y / TS)) === 'Forest', tgt: () => forestGate(), rew: { glass: 10 } }
 ];
@@ -901,17 +909,31 @@ function forestGate() {
   for (const k in OWD.gates) if (OWD.gates[k].k === 'st') { sx_ += (k % OWD.MW) * TS + 16; sy_ += Math.floor(k / OWD.MW) * TS + 16; n++; }
   return n ? { x: sx_ / n, y: sy_ / n } : null;
 }
+// the opening cutscene: the camera rises to the great gate, a sigil flashes above it, then it pans to the forest pass and that opens
+const CT = { up: 1.6, sig0: 1.6, sig1: 4.2, toF: 4.2, open: 6.2, back: 8.0, end: 10.2 };
 function updateCine(dt) {
   const c = cine, gp = forestGate() || { x: p.x, y: p.y }; c.t += dt;
-  if (c.t < 1.5) shake = Math.max(shake, 2.5 + c.t);
-  if (c.t >= 3.5 && !c.open) { c.open = 1; S.forestOpen = 1; shake = 7; burst(gp.x, gp.y, '#b9a98a', 60, 160); burst(gp.x + 40, gp.y + 30, '#8a7a5a', 30, 120); burst(gp.x - 40, gp.y - 30, '#8a7a5a', 30, 120); sfxPlay('rumble'); }
-  if (c.open && c.t < 5) shake = Math.max(shake, 3);
-  if (c.t >= 7.8) { cine = null; S.ritualSeen = 1; say('Four hollows in the great gate... "Bring four relics from the guardians of the land." The forest is open now.', 9); save(); }
+  if (c.t > CT.sig0 && c.t < CT.sig1) { shake = Math.max(shake, 1.2); if (!c.hum) { c.hum = 1; sfxPlay('rumble'); } }
+  if (c.t >= CT.open - 1.2 && c.t < CT.open) shake = Math.max(shake, 2.5 + (c.t - CT.open + 1.2) * 2);
+  if (c.t >= CT.open && !c.open) { c.open = 1; S.forestOpen = 1; shake = 7; burst(gp.x, gp.y, '#b9a98a', 60, 160); burst(gp.x + 40, gp.y + 30, '#8a7a5a', 30, 120); burst(gp.x - 40, gp.y - 30, '#8a7a5a', 30, 120); sfxPlay('rumble'); }
+  if (c.open && c.t < CT.open + 1.4) shake = Math.max(shake, 3);
+  if (c.t >= CT.end) { cine = null; S.ritualSeen = 1; say('Four altars before the great gate... "Bring four relics from the guardians of the land." The forest is open now.', 9); save(); }
 }
 function cineCam() {
-  const gp = forestGate() || { x: p.x, y: p.y }, t = cine.t, e = u => u * u * (3 - 2 * u); let u;
-  if (t < 1.5) u = 0; else if (t < 3.5) u = e((t - 1.5) / 2); else if (t < 5.7) u = 1; else u = 1 - e(Math.min(1, (t - 5.7) / 2));
-  return [p.x + (gp.x - p.x) * u, p.y + (gp.y - p.y) * u];
+  const gp = forestGate() || { x: p.x, y: p.y }, G0 = { x: CAVEP.x, y: CAVEP.y - 40 }, t = cine.t, e = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  const mix = (a, b, u) => [a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u];
+  if (t < CT.up) return mix(p, G0, e(t / CT.up));
+  if (t < CT.toF) return mix(G0, G0, 0);
+  if (t < CT.open) return mix(G0, gp, e((t - CT.toF) / (CT.open - CT.toF - 0.3)));
+  if (t < CT.back) return [gp.x, gp.y];
+  return mix(gp, p, e((t - CT.back) / (CT.end - CT.back - 0.2)));
+}
+// the sigil over the gate during the cutscene: fades in, blinks, fades out
+function drawSigil() {
+  if (!cine || cine.t < CT.sig0 || cine.t > CT.sig1 + 0.4) return;
+  const t = cine.t - CT.sig0, a = Math.min(1, t / 0.5) * Math.min(1, (CT.sig1 + 0.4 - cine.t) / 0.6), bl = 0.55 + 0.45 * Math.abs(Math.sin(t * 5.5));
+  ctx.globalAlpha = Math.max(0, a * bl); ART.sprite('sigil', CAVEP.x, CAVEP.y - 104 - Math.sin(t * 2) * 2, {}); ctx.globalAlpha = 1;
+  if (Math.random() < 0.3) parts.push({ x: CAVEP.x + rr(-18, 18), y: CAVEP.y - 104 + rr(-18, 18), vx: rr(-20, 20), vy: rr(-40, -10), l: rr(0.4, 0.8), c: '#ffe08a', s: rr(1.6, 2.8) });
 }
 function guideStep() { return S.gd >= GUIDE.length ? null : GUIDE[S.gd]; }
 function runGuide() {
@@ -928,8 +950,10 @@ function drawGuide() {
   const t = g.tgt(); if (!t) return;
   ART.sprite('guide', t.x, t.y - 40, {});
   const d = dist(p.x, p.y, t.x, t.y);
-  if (d > 130) { const a = Math.atan2(t.y - p.y, t.x - p.x), bx = p.x + Math.cos(a) * 62, by = p.y - 14 + Math.sin(a) * 40; poly([[bx + Math.cos(a) * 11, by + Math.sin(a) * 11], [bx + Math.cos(a + 2.5) * 8, by + Math.sin(a + 2.5) * 8], [bx + Math.cos(a - 2.5) * 8, by + Math.sin(a - 2.5) * 8]], '#ffd24a', '#a8782a'); }
+  if (d > 130) { const a = Math.atan2(t.y - p.y, t.x - p.x), bx = p.x + Math.cos(a) * 62, by = p.y - 14 + Math.sin(a) * 40; const pu = Math.sin(Date.now() / 160) * 2.5; ART.sprite('pointer', bx - Math.cos(a) * 8 + Math.cos(a) * pu, by - Math.sin(a) * 8 + Math.sin(a) * pu, { ang: a }); }
 }
+// four altars in front of the great gate, one per guardian relic (offsets from CAVEP)
+const ALTARS = [[-112, 22], [-62, 40], [62, 40], [112, 22]];
 function gateSpot() { return { id: 'gate', x: CAVEP.x, y: CAVEP.y + 14, label: 'GATE' }; }
 function nearStation() {
   if (mode !== 'over' || panel !== 'none' || fish) return null;
@@ -1215,10 +1239,17 @@ function drawTele() {
   }
 }
 const EH = { deer: 36, rabbit: 26, slime: 28, goblin: 40, boar: 32, brute: 58, boss: 76, crab: 26, golem: 62, bat: 40, frog: 26, snail: 34, wolf: 36, archer: 42 };
+// a chunky outlined health bar (world coords, centred on x)
+function hpBar(x, y, w, k, c) {
+  const X = sx(x - w / 2), Y = sy(y), Wd = w * Z, Hd = Math.max(5, 5 * Z), r = Hd / 2;
+  ctx.beginPath(); rpath(X - 1.5, Y - 1.5, Wd + 3, Hd + 3, r + 1.5); ctx.fillStyle = '#2b1b12'; ctx.fill();
+  ctx.beginPath(); rpath(X, Y, Wd, Hd, r); ctx.fillStyle = '#5a3a3a'; ctx.fill();
+  if (k > 0) { const fw = Math.max(Hd, Wd * k); ctx.beginPath(); rpath(X, Y, fw, Hd, r); ctx.fillStyle = c; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(X + r * 0.6, Y + Hd * 0.18, Math.max(0, fw - r * 1.2), Hd * 0.22); }
+}
 function drawEnemy(e) {
   const st = { f: e.fl > 0, fx: e.fx, sub: e.sub, st: e.sub === 'stab' ? 1 - Math.max(0, e.t) / 0.62 : 0, z: e.z, sq: e.sq, ph: e.ph, hop: e.hop, moving: e.moving, theme: e.theme };
   ART.sprite(e.kind, e.x, e.y, st);
-  if (e.hp < e.max && !e.boss) { const w = 28, y0 = e.y - EH[e.kind] - 14; rrect(e.x - w / 2 - 1, y0 - 1, w + 2, 6, 3, 'rgba(30,10,10,0.7)'); rrect(e.x - w / 2, y0, Math.max(5, w * e.hp / e.max), 4, 2, '#ff8a7a', '#d6403f'); }
+  if (e.hp < e.max && !e.boss) hpBar(e.x, e.y - EH[e.kind] - 14, 28, e.hp / e.max, '#ff5a4a');
   const warn = e.al > 0 || e.sub === 'wind' || e.sub === 'aim' || e.sub === 'stab';
   if (warn) { const y0 = e.y - EH[e.kind] - 24, c = e.al > 0 ? '#ff4a4a' : '#ffc83a'; circ(e.x, y0, 8, 'rgba(0,0,0,0.25)'); circ(e.x, y0 - 1, 7.5, c); rrect(e.x - 1.4, y0 - 6, 2.8, 7, 1.4, '#fff'); circ(e.x, y0 + 3.4, 1.5, '#fff'); }
 }
@@ -1233,6 +1264,12 @@ function drawPlayer() {
 function drawSwing() {
   if (p.sw <= 0) return;
   if (S.ranged) return;
+  if (curW() === FISTS) {          // a punch: a little white impact star where the paw lands
+    const t = 1 - p.sw / 0.14; if (t < 0.35) return; const u = (t - 0.35) / 0.65, r = (6 + 7 * u) * Z, X = sx(p.x + Math.cos(p.swA) * 24), Y = sy(p.y - 12 + Math.sin(p.swA) * 18);
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(p.swA); ctx.globalAlpha = 1 - u * 0.8; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+    ctx.closePath(); ctx.fillStyle = '#fff8d8'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#2a1a12'; ctx.stroke(); ctx.restore(); return;
+  }
   const rc = Math.max(reach(), 30), t = 1 - p.sw / 0.14, wc = ['#f6d9a0', '#e8b878', '#d8deea', '#f0f4fa', '#ffffff', '#e2b8ff'][Math.min(5, curW().tier)];
   const a0 = p.swA - 1.1, a1 = a0 + 2.2 * (0.35 + t * 0.65);
   ctx.strokeStyle = wc; ctx.globalAlpha = 0.85 * (1 - t * 0.6); ctx.lineWidth = 5 * Z; ctx.lineCap = 'round';
@@ -1265,7 +1302,7 @@ function drawWorld() {
       if (a) for (const o of a) list.push({ y: o.y, fn: () => {
         if (o.dead) { if (o.type === 'tree') ART.sprite('stump', o.x, o.y, {}); else ART.sprite('rockdead', o.x, o.y, {}); return; }
         const f = o.flu > now; ART.sprite(o.type, o.x, o.y, { f, sh: f ? (Math.random() - 0.5) * 5 : 0, v: o.v });
-        if (o.hbT > now && o.hp < o.max) { const hh2 = o.type === 'tree' ? (o.v === 1 ? 56 : 68) : 34, w = 28, y0 = o.y - hh2; rrect(o.x - w / 2 - 1.5, y0 - 1.5, w + 3, 7, 3.5, 'rgba(30,18,10,0.75)'); rrect(o.x - w / 2, y0, Math.max(6, w * o.hp / o.max), 4, 2, o.type === 'tree' ? '#c8f08a' : '#bfe0ff', o.type === 'tree' ? '#58a83a' : '#5a8fd0'); }
+        if (o.hbT > now && o.hp < o.max) { const hh2 = o.type === 'tree' ? (o.v === 1 ? 56 : 68) : 34, w = 28, y0 = o.y - hh2; hpBar(o.x, y0, w, o.hp / o.max, o.type === 'tree' ? '#7fd05a' : '#8ab8f0'); }
       } });
       if (d) for (const q of d) list.push({ y: q.y, fn: () => ART.sprite(q.type, q.x, q.y, { v: q.v }) });
     }
@@ -1279,7 +1316,8 @@ function drawWorld() {
     }
     baseItems(list);
     for (const en of ENTR) if (Math.abs(en.x - cx) < hw + 80 && Math.abs(en.y - cy) < hh + 80) list.push({ y: en.y, fn: () => ART.sprite('cave', en.x, en.y, { hid: en.kind === 'hid', th: en.boss | 0 }) });
-    list.push({ y: CAVEP.y, fn: () => ART.sprite('gate', CAVEP.x, CAVEP.y, { open: S.gateOpen, parts: BOSSES.map(b => !!S.parts[b.id]) }) });
+    list.push({ y: CAVEP.y, fn: () => ART.sprite('gate', CAVEP.x, CAVEP.y, { open: S.gateOpen }) });
+    BOSSES.forEach((b, i) => { const [ax, ay] = ALTARS[i], X = CAVEP.x + ax, Y = CAVEP.y + ay, on = !!S.parts[b.id]; list.push({ y: Y, fn: () => { ART.sprite('altar', X, Y, { on: on ? 1 : 0 }); if (on) ART.sprite('gem', X, Y - 27 - 1.5 - Math.sin(Date.now() / 400 + i) * 1.2, { v: i }); } }); });
     if (S.drop) list.push({ y: S.drop.y, fn: () => ART.sprite('soul', S.drop.x, S.drop.y, { t: now }) });
   } else {
     for (const t of M.torches) list.push({ y: t[1], fn: () => ART.sprite('torch', t[0], t[1], {}) });
@@ -1291,7 +1329,7 @@ function drawWorld() {
   list.push({ y: p.y, fn: drawPlayer });
   list.sort((a, b) => a.y - b.y);
   for (const it of list) it.fn();
-  drawSwing();
+  drawSwing(); drawSigil();
   drawGuide();
   for (const b of B) { if (b.arr !== undefined && b.arr !== 0 && !b.rock) { line(b.x - Math.cos(b.arr) * 14, b.y - Math.sin(b.arr) * 14, b.x, b.y, 2.4, '#8a5a2b'); circ(b.x, b.y, 3, '#e8eef7'); } else if (b.pz) { circ(b.x, b.y, 11, 'rgba(160,80,255,0.28)'); gell(b.x, b.y, 6, 6, '#d8b0ff', '#6a2aa8'); } else if (b.rock) { circ(b.x, b.y, 11, 'rgba(255,120,50,0.28)'); circ(b.x, b.y, 8, 'rgba(255,90,40,0.35)'); gell(b.x, b.y, 6, 6, '#e0c090', '#6a4a2a'); } else { circ(b.x, b.y, 7, 'rgba(255,77,158,0.3)'); gell(b.x, b.y, 5, 5, '#ffd0e8', '#ff3d8e'); } }
   for (const b of PB) {
@@ -1303,7 +1341,7 @@ function drawWorld() {
     line(rx, ry, fish.x, fish.y - 2 + bob, 1, 'rgba(255,255,255,0.8)');
     ell(fish.x, fish.y + 1, 9 + (fish.st === 'bite' ? 3 : 0), 3.4, 'rgba(255,255,255,0.35)'); circ(fish.x, fish.y - 2 + bob, 3.4, '#ff5a4a'); circ(fish.x, fish.y - 4 + bob, 2.2, '#fff');
   }
-  for (const q of parts) circ(q.x, q.y, q.s * 0.75, q.c);
+  for (const q of parts) { const r_ = Math.max(0.6, q.s * 0.8 * Math.min(1, q.l / 0.25)) * Z; ctx.beginPath(); ctx.arc(sx(q.x), sy(q.y), r_, 0, 6.2832); ctx.fillStyle = q.c; ctx.fill(); if (r_ > 2.2) { ctx.lineWidth = Math.max(1, 0.9 * Z); ctx.strokeStyle = 'rgba(43,27,18,0.75)'; ctx.stroke(); } }   // cartoon bits: outlined, shrinking as they fade
   for (const t of texts) tx(t.t, sx(t.x), sy(t.y), 13, t.c, 'center', true);
   if (mode === 'over') for (const c of camps) {                 // countdown over cleared camps
     if (c.wild || c.alive > 0 || !S.camps[c.id] || Math.abs(c.x - cx) > hw + 60 || Math.abs(c.y - cy) > hh + 60) continue;
@@ -1355,6 +1393,7 @@ function glassIcon(x, y, s) {                                 // a little piece 
   ctx.beginPath(); ctx.ellipse(-2, -3, 2.2, 1.3, -0.6, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); ctx.restore();
 }
 function resIcon(k, x, y, s) {
+  if (ART.resIcon(k, x, y, s)) return;
   ctx.save(); ctx.translate(x, y); const r = s / 2;
   if (k === 'arrow') { ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r, r * 0.8); ctx.lineTo(r, -r * 0.8); ctx.stroke(); ctx.fillStyle = '#e8eef7'; ctx.beginPath(); ctx.arc(r, -r * 0.8, 2.4, 0, 6.2832); ctx.fill(); }
   else if (k === 'slime') { ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * 1.1, 0, r * 0.7, r * 0.7); ctx.quadraticCurveTo(0, r * 1.1, -r * 0.7, r * 0.7); ctx.quadraticCurveTo(-r * 1.1, 0, 0, -r); ctx.fillStyle = '#8ae884'; ctx.fill(); ctx.strokeStyle = '#3f9a4a'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(-r * 0.3, 0, r * 0.2, 0, 6.2832); ctx.fill(); }
